@@ -4,8 +4,8 @@
 CREATE TABLE users(
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(150) NOT NULL,
-    email VARCHAR(150) NOT NULL,
-    phone VARCHAR(15) NOT NULL,
+    email VARCHAR(254) NOT NULL,
+    phone VARCHAR(16) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -16,6 +16,17 @@ CREATE TABLE users(
 );
 
 -- =============================================================================
+-- ******************************* Contact Table *******************************
+-- =============================================================================
+CREATE TABLE user_contact(
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT UNSIGNED NOT NULL,
+    contact_id BIGINT UNSIGNED NOT NULL,
+    CONSTRAINT fk_user_contact FOREIGN KEY(user_id, contact_id) REFERENCES users(id) 
+);
+
+
+-- =============================================================================
 -- ******************************* Message Table *******************************
 -- =============================================================================
 CREATE TABLE messages(
@@ -23,7 +34,8 @@ CREATE TABLE messages(
     sender_id BIGINT UNSIGNED NOT NULL,
     reveiver_id BIGINT UNSIGNED NOT NULL,
     message TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
     FOREIGN KEY(sender_id) REFERENCES users(id),
     FOREIGN KEY(sender_id) REFERENCES users(id)
 );
