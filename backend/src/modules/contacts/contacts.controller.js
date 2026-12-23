@@ -5,11 +5,11 @@ const contactsService = require('./contacts.service');
 const addContact = async (req, res) => {
     try {
         const userId = req.user.id;
-        const { contact_id } = req.body;
+        const { phone } = req.body;
 
         const contact = await contactsService.addContact(
             userId,
-            contact_id
+            phone
         );
 
         return res.status(201).json({

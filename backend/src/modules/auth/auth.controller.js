@@ -11,7 +11,7 @@ const signup = async(req, res) => {
         });
     } catch(error){
         console.error(error);
-        if(error.code === 'ERR_DUP_ENTRY'){
+        if(error.code === 'ER_DUP_ENTRY'){
             return res.status(409).json({
                 success: false,
                 message: 'Username, email or phone already exists'

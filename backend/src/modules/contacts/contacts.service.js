@@ -1,25 +1,31 @@
 const { pool } = require('../../config/database');
 
-// Add a contact
-const addContact = async (useImperativeHandle, contactId) => {
-    // Prevent users from adding themselves
-    if(String(userId)=== String(contactId)){
-        throw new Error('CANNOT_ADD_SELF');
-    }
-
-    // Check whether the contact exists and is active
+// Add a contact by phone number
+const addContact = async (userId, phone) => {
+    // Check whether an active user with this phone number exists
     const checkSql = `
-    SELECT id FROM users WHERE id = ? AND is_active = TRUE LIMIT 1
+        SELECT id, username, email, phone, profile_pic, last_seen
+        FROM users
+        WHERE phone = ? AND is_active = TRUE
+        LIMIT 1
     `;
 
-    const [users] = await pool.execute(checkSql, [contactId]);
+    const [users] = await pool.execute(checkSql, [phone]);
 
     if(users.length === 0){
         throw new Error('CONTACT_NOT_FOUND');
     }
 
+    const targetUser = users[0];
+    const contactId = targetUser.id;
+
+    // Prevent users from adding themselves
+    if(String(userId) === String(contactId)){
+        throw new Error('CANNOT_ADD_SELF');
+    }
+
     // Insert contact relationship
-    const inserSql = `
+    const insertSql = `
         INSERT INTO user_contact(user_id, contact_id) VALUES(?, ?)
     `;
 
@@ -32,10 +38,11 @@ const addContact = async (useImperativeHandle, contactId) => {
         return{
             id: result.insertId,
             user_id: userId,
-            contact_id: contactId
+            contact_id: contactId,
+            contact: targetUser
         };
     }catch(error){
-        if(error.code === 'EP_DUP_ENTRY'){
+        if(error.code === 'ER_DUP_ENTRY'){
             throw new Error('CONTACT_ALREADY_EXISTS');
         }
 
@@ -72,7 +79,7 @@ const removeContact = async (userId, contactId)=>{
         contactId
     ]);
 
-    if(result.affectedRow == 0){
+    if(result.affectedRows === 0){
         throw new Error('CONTACT_NOT_FOUND');
     }
     return true;
