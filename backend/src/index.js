@@ -9,8 +9,10 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 const authRoutes = require('./modules/auth/auth.routes');
+const contactRoutes = require('./modules/contacts/contacts.routes');
 
 app.use('/api/auth', authRoutes);
+app.use('api/contacts', contactRoutes);
 
 app.get('/', (req, res)=>{
     const htmlPath = path.join(__dirname, 'views', 'api.list.html');
